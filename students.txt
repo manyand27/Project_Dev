@@ -1,0 +1,238 @@
+
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+         http://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.example.app</groupId>
+    <artifactId>demo-app</artifactId>
+    <version>1.0-SNAPSHOT</version>
+    <packaging>jar</packaging>
+
+    <name>demo-app</name>
+    <url>http://maven.apache.org</url>
+
+    <dependencies>
+
+        <!-- Logback Logging -->
+        <dependency>
+            <groupId>ch.qos.logback</groupId>
+            <artifactId>logback-classic</artifactId>
+            <version>1.4.14</version>
+        </dependency>
+
+        <!-- JUnit for Testing -->
+        <dependency>
+            <groupId>junit</groupId>
+            <artifactId>junit</artifactId>
+            <version>4.13.2</version>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- SLF4J Logging API -->
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+            <version>2.0.9</version>
+        </dependency>
+
+        <!-- Apache Commons Lang -->
+        <dependency>
+            <groupId>org.apache.commons</groupId>
+            <artifactId>commons-lang3</artifactId>
+            <version>3.14.0</version>
+        </dependency>
+
+    </dependencies>
+
+    <build>
+        <plugins>
+
+            <!-- Maven Compiler Plugin -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.11.0</version>
+                <configuration>
+                    <source>17</source>
+                    <target>17</target>
+                </configuration>
+            </plugin>
+
+            <!-- Maven Surefire Plugin -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.1.2</version>
+            </plugin>
+
+        </plugins>
+    </build>
+
+</project>
+
+
+
+package com.example.app;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.apache.commons.lang3.StringUtils;
+
+public class App {
+
+    private static final Logger logger = LoggerFactory.getLogger(App.class);
+
+    public static void main(String[] args) {
+
+        String name = "CI/CD Pipeline";
+
+        if (StringUtils.isNotBlank(name)) {
+
+            String message = greet(name);
+
+            logger.info(message);
+            System.out.println(message);
+
+        } else {
+
+            logger.error("Name is empty!");
+
+        }
+    }
+
+    public static String greet(String name) {
+
+        return "Hello, " + name + "! Welcome to Maven CI/CD Demo.";
+
+    }
+}
+
+
+
+package com.example.app;
+
+import org.junit.Test;
+import static org.junit.Assert.assertEquals;
+
+public class AppTest {
+
+    @Test
+    public void testGreet() {
+
+        String result = App.greet("Student");
+
+        assertEquals(
+            "Hello, Student! Welcome to Maven CI/CD Demo.",
+            result
+        );
+    }
+}
+
+
+
+//3rd and 5th
+
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: tomcat-deployment
+
+spec:
+  replicas: 3
+
+  selector:
+    matchLabels:
+      app: tomcat
+
+  template:
+    metadata:
+      labels:
+        app: tomcat
+
+    spec:
+      containers:
+      - name: tomcat-container
+        image: maanu27/tomcat-image1:v1
+        ports:
+        - containerPort: 8080
+
+apiVersion: v1
+kind: Service
+
+metadata:
+  name: tomcat-service
+
+spec:
+  type: NodePort
+
+  selector:
+    app: tomcat
+
+  ports:
+  - port: 8080
+    targetPort: 8080
+    nodePort: 30081
+
+FROM tomcat:10.1-jdk17-temurin
+
+RUN mkdir -p /usr/local/tomcat/webapps/ROOT
+
+COPY index.html /usr/local/tomcat/webapps/ROOT/index.html
+
+EXPOSE 8080
+
+CMD ["catalina.sh", "run"]
+
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Tomcat Web Application</title>
+</head>
+<body>
+    <h1>Welcome to My Dockerized Web Application</h1>
+    <p>This application is running inside an Apache Tomcat container.</p>
+    <p>Successfully deployed using Docker and Kubernetes.</p>
+</body>
+</html>
+
+
+// 4
+terraform {
+  required_providers {
+    docker = {
+      source  = "kreuzwerker/docker"
+      version = "~> 4.2"
+    }
+  }
+}
+
+provider "docker" {}
+
+resource "docker_image" "nginx" {
+  name         = "nginx:latest"
+  keep_locally = true
+}
+
+resource "docker_container" "web" {
+  name  = "terraform-web-server"
+  image = docker_image.nginx.image_id
+
+  ports {
+    internal = 80
+    external = 8081
+  }
+}
+
+output "container_name" {
+  value = docker_container.web.name
+}
+
+output "web_url" {
+  value = "http://localhost:8081"
+}
