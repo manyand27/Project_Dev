@@ -1,0 +1,171 @@
+# REST API Testing Using Postman
+
+## Aim
+To perform GET, POST, PUT and DELETE operations using Postman and validate the REST API responses using test scripts.
+
+## Stage 1: Performing REST API Operations
+
+### Step 1: GET Request
+1. Open Postman.
+2. Select the **GET** method.
+3. Enter the URL:
+   `https://jsonplaceholder.typicode.com/posts/1`
+4. Click **Send**.
+5. Observe the response containing the post details.
+
+### Step 2: POST Request
+1. Select the **POST** method.
+2. Enter the URL:
+   `https://jsonplaceholder.typicode.com/posts`
+3. Go to the **Body** section.
+4. Select **raw** and choose **JSON**.
+5. Enter the following JSON:
+
+```json
+{
+    "title": "REST API Experiment",
+    "body": "Learning REST API using Postman",
+    "userId": 1
+}
+```
+
+6. Click **Send**.
+7. Observe the response confirming the post creation.
+
+### Step 3: PUT Request
+1. Select the **PUT** method.
+2. Enter the URL:
+   `https://jsonplaceholder.typicode.com/posts/1`
+3. Go to **Body → raw → JSON**.
+4. Enter the following JSON:
+
+```json
+{
+    "id": 1,
+    "title": "Updated REST API Title",
+    "body": "This post has been updated using PUT method",
+    "userId": 1
+}
+```
+
+5. Click **Send**.
+6. Observe the updated response.
+
+### Step 4: DELETE Request
+1. Select the **DELETE** method.
+2. Enter the URL:
+   `https://jsonplaceholder.typicode.com/posts/1`
+3. Click **Send**.
+4. Observe the response confirming the delete operation.
+
+---
+
+## Stage 2: REST API Validation Using Test Scripts
+
+### Step 5: PUT Request Validation
+1. Select the **PUT** method.
+2. Enter the URL:
+   `https://jsonplaceholder.typicode.com/posts/1`
+3. Enter the updated JSON body as shown in Step 3.
+4. Open the **Scripts → Post-response** section.
+5. Enter the following test script:
+
+```javascript
+pm.test("Status code is 200", function () {
+    pm.response.to.have.status(200);
+});
+
+pm.test("Post updated successfully", function () {
+    let data = pm.response.json();
+    pm.expect(data.title).to.eql("Updated REST API Title");
+});
+```
+
+6. Click **Send**.
+7. Open the **Test Results** section to verify the tests.
+
+### Step 6: DELETE Request Validation
+1. Select the **DELETE** method.
+2. Enter the URL:
+   `https://jsonplaceholder.typicode.com/posts/1`
+3. Open **Scripts → Post-response**.
+4. Enter the following script:
+
+```javascript
+pm.test("Status code is 200", function () {
+    pm.response.to.have.status(200);
+});
+```
+
+5. Click **Send**.
+6. Check the Test Results.
+
+### Step 7: GET Request Validation
+1. Select the **GET** method.
+2. Enter the URL:
+   `https://jsonplaceholder.typicode.com/posts/1`
+3. Open **Scripts → Post-response**.
+4. Enter the following script:
+
+```javascript
+pm.test("Status code is 200", function () {
+    pm.response.to.have.status(200);
+});
+
+pm.test("Response contains post ID", function () {
+    let data = pm.response.json();
+    pm.expect(data.id).to.eql(1);
+});
+```
+
+5. Click **Send**.
+6. Verify the test results.
+
+### Step 8: POST Request Validation
+1. Select the **POST** method.
+2. Enter the URL:
+   `https://jsonplaceholder.typicode.com/posts`
+3. Go to **Body → raw → JSON**.
+4. Enter the following JSON:
+
+```json
+{
+    "title": "REST API Experiment",
+    "body": "Learning REST API using Postman",
+    "userId": 1
+}
+```
+
+5. Open **Scripts → Post-response**.
+6. Enter the following script:
+
+```javascript
+pm.test("Status code is 201", function () {
+    pm.response.to.have.status(201);
+});
+
+pm.test("Post created successfully", function () {
+    let data = pm.response.json();
+    pm.expect(data.title).to.eql("REST API Experiment");
+});
+```
+
+7. Click **Send**.
+8. Verify the test results.
+
+---
+
+## Expected Results
+
+| HTTP Method | Expected Status Code |
+|---|---|
+| GET | 200 OK |
+| POST | 201 Created |
+| PUT | 200 OK |
+| DELETE | 200 OK |
+
+## Conclusion
+
+Successfully performed GET, POST, PUT and DELETE operations using Postman. Validated the REST API responses using JavaScript test scripts and verified the expected HTTP status codes and response data.
+
+**Note:** JSONPlaceholder is a fake online REST API. POST, PUT and DELETE operations simulate changes and do not permanently modify the server database.
