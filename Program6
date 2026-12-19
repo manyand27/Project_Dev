@@ -1,0 +1,94 @@
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
+
+import java.time.Duration;
+
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+public class LoginFunctionalTest {
+
+    private WebDriver driver;
+    private WebDriverWait wait;
+
+    @BeforeEach
+    public void setUp() {
+        driver = new ChromeDriver();
+        driver.manage().window().maximize();
+        wait = new WebDriverWait(driver, Duration.ofSeconds(30));
+    }
+
+    @Test
+    public void testValidUserLogin() {
+        driver.get("https://vvce.ion-education.in/login");
+
+        WebElement usernameField = wait.until(
+                ExpectedConditions.visibilityOfElementLocated(
+                        By.xpath("//input[@type='text' or @name='username' or contains(@placeholder,'Username')]")
+                )
+        );
+        WebElement passwordField = driver.findElement(
+                By.cssSelector("input[type='password']")
+        );
+        WebElement loginButton = driver.findElement(
+                By.xpath("//button[contains(normalize-space(),'Sign In') or @type='submit']")
+        );
+
+        usernameField.sendKeys("488981429037");
+        passwordField.sendKeys("27042007");
+        loginButton.click();
+
+        boolean redirectedFromLogin = wait.until(
+                ExpectedConditions.not(ExpectedConditions.urlContains("/login"))
+        );
+
+        assertTrue(redirectedFromLogin,
+                "Login failed: user remained on the /login page.");
+    }
+
+    @AfterEach
+    public void tearDown() {
+        if (driver != null) {
+            driver.quit();
+        }
+    }
+}
+
+
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  
+  <groupId>com.vvce.test</groupId>
+  <artifactId>Selenium4</artifactId>
+  <version>0.0.1-SNAPSHOT</version>
+  
+   <properties>
+        <maven.compiler.source>17</maven.compiler.source>
+        <maven.compiler.target>17</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
+    <dependencies>
+        <!-- Selenium WebDriver Java Binding -->
+        <dependency>
+            <groupId>org.seleniumhq.selenium</groupId>
+            <artifactId>selenium-java</artifactId>
+            <version>4.27.0</version>
+        </dependency>
+
+        <!-- JUnit 5 for Test Execution and Assertions -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>5.11.4</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+    
+</project>
